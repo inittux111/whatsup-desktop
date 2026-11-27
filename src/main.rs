@@ -4,6 +4,7 @@ mod accounts;
 mod app;
 mod appearance;
 mod background;
+mod backup;
 mod badge;
 mod clipboard;
 mod downloads;

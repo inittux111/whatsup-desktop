@@ -50,6 +50,7 @@ pub fn remove_account_data(account: &str) {
     let dirs = [
         account_path(&glib::user_data_dir(), account),
         account_path(&glib::user_cache_dir(), account),
+        backups_path(&glib::user_data_dir(), account),
     ];
     gtk::gio::spawn_blocking(move || {
         for dir in dirs {
@@ -60,6 +61,13 @@ pub fn remove_account_data(account: &str) {
             }
         }
     });
+}
+
+/// The folder for copies of `account`'s data (see `backup`), outside its
+/// data folder so a copy never includes older copies. `None` for an id that
+/// didn't pass `settings::accounts::is_id`. Not created here.
+pub fn account_backups(account: &str) -> Option<PathBuf> {
+    crate::settings::accounts::is_id(account).then(|| backups_path(&glib::user_data_dir(), account))
 }
 
 /// The folder holding the user's own scripts for WhatsApp Web.
@@ -87,6 +95,10 @@ fn account_path(base: &Path, account: &str) -> PathBuf {
     base.join(DIR_NAME).join("accounts").join(account)
 }
 
+fn backups_path(base: &Path, account: &str) -> PathBuf {
+    base.join(DIR_NAME).join("backups").join(account)
+}
+
 /// Creates `dir` and its parents as 0700, and tightens an existing `dir` to 0700.
 pub fn ensure_private(dir: &Path) -> io::Result<()> {
     DirBuilder::new().recursive(true).mode(0o700).create(dir)?;
@@ -101,6 +113,13 @@ mod tests {
     fn account_path_is_per_account() {
         let path = account_path(Path::new("/base"), "default");
         assert_eq!(path, Path::new("/base/whatsup-desktop/accounts/default"));
+    }
+
+    #[test]
+    fn backups_are_per_account_outside_its_data() {
+        let path = backups_path(Path::new("/base"), "default");
+        assert_eq!(path, Path::new("/base/whatsup-desktop/backups/default"));
+        assert!(account_backups("../etc").is_none());
     }
 
     #[test]

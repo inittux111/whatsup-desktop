@@ -58,7 +58,7 @@ pub fn original_environment() -> &'static [OsString] {
     STARTED_WITH.get().map_or(&[], Vec::as_slice)
 }
 
-/// Builds a web view for one account and starts loading WhatsApp Web.
+/// Builds a web view for one account; `load` then opens WhatsApp Web in it.
 /// `extras` are the theme colours and user scripts to add.
 pub fn build(dirs: &AccountDirs, extras: Extras) -> webkit::WebView {
     let session = webkit::NetworkSession::new(dirs.data.to_str(), dirs.cache.to_str());
@@ -124,9 +124,12 @@ pub fn build(dirs: &AccountDirs, extras: Extras) -> webkit::WebView {
     if let Some(context) = view.context() {
         permissions::grant_notifications(&context);
     }
-
-    view.load_uri(WHATSAPP_URL);
     view
+}
+
+/// Opens WhatsApp Web in a view from `build`.
+pub fn load(view: &webkit::WebView) {
+    view.load_uri(WHATSAPP_URL);
 }
 
 /// Leaves WhatsApp Web for an empty page, as closing a browser tab does: the

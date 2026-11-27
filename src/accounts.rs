@@ -12,7 +12,7 @@ use webkit::prelude::*;
 
 use crate::settings::accounts::Account;
 use crate::settings::{Settings, Values};
-use crate::{paths, unread, web};
+use crate::{backup, paths, unread, web};
 
 /// One account's page.
 pub struct Session {
@@ -234,6 +234,17 @@ impl Accounts {
             }
         };
         let view = web::build(&dirs, self.extras());
+        // WhatsApp Web loads only once its data is backed up, so the copy is
+        // never taken while WebKit is writing to it.
+        backup::before_load(
+            &account.id,
+            &dirs.data,
+            glib::clone!(
+                #[weak]
+                view,
+                move || web::load(&view)
+            ),
+        );
         web::follow_settings(&view, &self.0.settings);
         let page = self
             .0
