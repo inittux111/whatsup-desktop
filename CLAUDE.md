@@ -107,7 +107,13 @@ The user installs the package on the host (`sudo dnf install ./<file>.rpm`).
 
 ## Verification
 
-Automated tests cover the logic, but behaviour and feel are checked by hand. When you finish a phase or feature, tell the user what to try and how it should behave. Commit after the user confirms a phase; push only when asked.
+Automated tests cover the logic, but behaviour and feel are checked by hand.
+
+Every issue and fix is checked on both supported setups, Fedora with GNOME (Wayland) and Debian with MATE (X11), and the report says what ran where:
+
+- **Fedora:** in the toolbox, `cargo test`, `cargo clippy --all-targets`, `cargo clippy --no-default-features` and `cargo fmt --check`.
+- **Debian:** in the `whatsup-desktop-deb` container, `podman run --rm -v "$PWD":/src:Z -w /src -e CARGO_TARGET_DIR=/tmp/t whatsup-desktop-deb sh -c 'cargo test --no-default-features && cargo clippy --all-targets --no-default-features'`, plus `make deb` for a release.
+- **Desktop differences:** think through whether the issue behaves differently on GNOME/Wayland and MATE/X11 (session manager, tray watcher, clipboard, ...). Check X11 behaviour headlessly where possible (Xvfb in a container, so no window opens on the user's desktop), and put what needs a real MATE desktop in the list of things for the user to try. When you finish a phase or feature, tell the user what to try and how it should behave. Commit after the user confirms a phase; push only when asked.
 
 Test anything graphical or media-related on the host before handing it over, not only in the toolbox. The toolbox has no NVIDIA libraries and other GStreamer plugins, so it hides driver and rendering bugs. The user's machine has an NVIDIA GPU (proprietary driver, Wayland); some bugs only show there (the GStreamer GL crash), others on any GPU (garbled blob videos, a saved volume of 0, compositor animations a frame out of step). Check, with and without the change:
 
