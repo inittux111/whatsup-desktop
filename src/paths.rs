@@ -15,6 +15,14 @@ pub struct AccountDirs {
     pub cache: PathBuf,
 }
 
+impl AccountDirs {
+    /// The account's cookie store. In the data folder, so it's private, part
+    /// of the per-boot copies (`backup`) and removed with the account.
+    pub fn cookies(&self) -> PathBuf {
+        self.data.join("cookies.sqlite")
+    }
+}
+
 /// The folders for `account`, created private if they don't exist yet.
 ///
 /// `account` must be an id that passed `settings::accounts::is_id`, so the
@@ -120,6 +128,18 @@ mod tests {
         let path = backups_path(Path::new("/base"), "default");
         assert_eq!(path, Path::new("/base/whatsup-desktop/backups/default"));
         assert!(account_backups("../etc").is_none());
+    }
+
+    #[test]
+    fn cookies_live_in_the_account_data_folder() {
+        let dirs = AccountDirs {
+            data: PathBuf::from("/base/whatsup-desktop/accounts/default"),
+            cache: PathBuf::from("/cache/whatsup-desktop/accounts/default"),
+        };
+        assert_eq!(
+            dirs.cookies(),
+            Path::new("/base/whatsup-desktop/accounts/default/cookies.sqlite")
+        );
     }
 
     #[test]

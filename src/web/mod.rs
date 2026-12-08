@@ -62,6 +62,7 @@ pub fn original_environment() -> &'static [OsString] {
 /// `extras` are the theme colours and user scripts to add.
 pub fn build(dirs: &AccountDirs, extras: Extras) -> webkit::WebView {
     let session = webkit::NetworkSession::new(dirs.data.to_str(), dirs.cache.to_str());
+    keep_cookies(&session, dirs);
     let content = webkit::UserContentManager::new();
     style::load(&content, extras);
 
@@ -125,6 +126,19 @@ pub fn build(dirs: &AccountDirs, extras: Extras) -> webkit::WebView {
         permissions::grant_notifications(&context);
     }
     view
+}
+
+/// Saves the account's cookies on disk, as a browser does; WebKit keeps them
+/// only in memory otherwise. Without its `wa_ul` cookie every start looked
+/// like a first visit, and WhatsApp's server sometimes sends a first visit
+/// to `/login/`, where WhatsApp Web deletes the linked session.
+fn keep_cookies(session: &webkit::NetworkSession, dirs: &AccountDirs) {
+    let path = dirs.cookies();
+    let (Some(manager), Some(file)) = (session.cookie_manager(), path.to_str()) else {
+        glib::g_warning!("whatsup-desktop", "cannot keep an account's cookies");
+        return;
+    };
+    manager.set_persistent_storage(file, webkit::CookiePersistentStorage::Sqlite);
 }
 
 /// Opens WhatsApp Web in a view from `build`.
