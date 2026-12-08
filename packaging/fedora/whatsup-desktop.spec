@@ -2,7 +2,7 @@
 %global debug_package %{nil}
 
 Name:           whatsup-desktop
-Version:        1.3.4
+Version:        1.3.5
 Release:        1%{?dist}
 Summary:        WhatsApp Web for GNOME
 License:        GPL-3.0-or-later
@@ -63,6 +63,10 @@ make install DESTDIR=%{buildroot} PREFIX=%{_prefix}
 %{_datadir}/icons/hicolor/scalable/apps/app.whatsup_desktop.WhatsUp-tray-unread.svg
 
 %changelog
+* Tue Dec 08 2026 Maarten van der Rijst <claude@feedmebits.nl> - 1.3.5-1
+- Keep WhatsApp Web's cookies between starts; without them WhatsApp's
+  server sometimes sent a start to its login page, which signed out
+
 * Fri Nov 27 2026 Maarten van der Rijst <claude@feedmebits.nl> - 1.3.4-1
 - Keep a copy of WhatsApp's data from before it starts, once per boot, so
   a sign-out right after starting can be undone without linking again
